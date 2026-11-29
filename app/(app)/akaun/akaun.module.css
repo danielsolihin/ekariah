@@ -1,0 +1,117 @@
+.halaman {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.kepala {
+  margin-bottom: 20px;
+}
+
+.tajuk {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--teks-utama);
+}
+
+.penerangan {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--teks-sederhana);
+}
+
+.kad {
+  background: var(--bg-kad);
+  border: 1px solid var(--sempadan);
+  border-radius: var(--radius-kad);
+  padding: 20px;
+}
+
+.ringkasanAkaun {
+  background: var(--bg-sekunder);
+  border-radius: var(--radius-kawalan);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.barisRingkasan {
+  margin: 4px 0;
+  font-size: 0.95rem;
+  color: var(--teks-sederhana);
+}
+
+.kumpulanMedan {
+  margin-bottom: 16px;
+}
+
+.labelMedan {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--teks-utama);
+}
+
+.inputKawalan {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--sempadan);
+  border-radius: var(--radius-kawalan);
+  background: var(--bg-kad);
+  color: var(--teks-utama);
+}
+
+.butangSimpan {
+  min-height: 44px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius-kawalan);
+  background: var(--aksen-utama);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.butangSimpan:hover:not(:disabled) {
+  background: var(--aksen-hover);
+}
+
+.butangSimpan:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.keadaanMuat,
+.keadaanRalat {
+  padding: 20px;
+  border-radius: var(--radius-kad);
+  border: 1px solid var(--sempadan);
+  background: var(--bg-kad);
+}
+
+.keadaanRalat {
+  background: var(--ralat-bg);
+  border-color: var(--ralat-sempadan);
+  color: var(--ralat-teks);
+}
+
+.notisBerjaya {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-kawalan);
+  background: var(--jaya-bg);
+  border: 1px solid var(--jaya-semanan);
+  color: var(--jaya-teks);
+  font-weight: 600;
+}
+
+.notisRalat {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-kawalan);
+  background: var(--ralat-bg);
+  border: 1px solid var(--ralat-sempadan);
+  color: var(--ralat-teks);
+  font-weight: 600;
+}

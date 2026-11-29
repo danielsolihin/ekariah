@@ -1,0 +1,156 @@
+.bekas {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background-color: var(--bg-utama);
+}
+
+.kad {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--bg-kad);
+  border: 1px solid var(--sempadan);
+  border-radius: var(--radius-kad);
+  padding: 28px 24px;
+}
+
+.jenama {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--aksen-utama);
+}
+
+.subtajuk {
+  margin: 0 0 20px;
+  font-size: 1rem;
+  color: var(--teks-sederhana);
+}
+
+.togolKumpulan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 4px;
+  background-color: var(--bg-sekunder);
+  border-radius: var(--radius-kawalan);
+}
+
+.butangTogol {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--teks-sederhana);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.butangTogolAktif {
+  background-color: var(--bg-kad);
+  color: var(--aksen-utama);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.kumpulanMedan {
+  margin-bottom: 16px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--teks-utama);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--sempadan);
+  border-radius: var(--radius-kawalan);
+  background-color: var(--bg-kad);
+  color: var(--teks-utama);
+  font-size: 1rem;
+}
+
+.input:focus {
+  outline: 2px solid var(--aksen-utama);
+  outline-offset: 2px;
+}
+
+.bungkusKataLaluan {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.butangTunjuk {
+  min-height: 48px;
+  min-width: 84px;
+  padding: 0 12px;
+  border: 1px solid var(--sempadan);
+  border-radius: var(--radius-kawalan);
+  background-color: var(--bg-sekunder);
+  color: var(--teks-utama);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.butangTunjuk:hover:not(:disabled) {
+  background-color: #dde5de;
+}
+
+.butang {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--radius-kawalan);
+  background-color: var(--aksen-utama);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.butang:hover:not(:disabled) {
+  background-color: var(--aksen-hover);
+}
+
+.butang:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.notisBerjaya {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: var(--radius-kawalan);
+  background-color: var(--jaya-bg);
+  border: 1px solid var(--jaya-sempadan);
+  color: var(--jaya-teks);
+  font-size: 0.95rem;
+}
+
+.notisRalat {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: var(--radius-kawalan);
+  background-color: var(--ralat-bg);
+  border: 1px solid var(--ralat-sempadan);
+  color: var(--ralat-teks);
+  font-size: 0.95rem;
+}
+
+.notaBawah {
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: var(--teks-sederhana);
+}

@@ -1,0 +1,212 @@
+.halaman {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tajuk {
+  margin: 0;
+  font-size: 1.55rem;
+  color: #0b3948;
+}
+
+.penerangan {
+  margin: 4px 0 0;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+/* BINGKAI GERBANG MIHRAB KIRAAN DETIK — DEEP TEAL & EMAS */
+.bungkusMihrab {
+  display: flex;
+  justify-content: center;
+}
+
+.mihrab {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  padding: 54px 28px 28px;
+  background: linear-gradient(180deg, #082a36 0%, #0b3948 55%, #0f4c5c 100%);
+  color: #ffffff;
+  text-align: center;
+  border-radius: 260px 260px 18px 18px;
+  border: 3px solid #c89b3c;
+  box-shadow:
+    0 18px 38px rgba(11, 57, 72, 0.25),
+    inset 0 0 0 6px rgba(200, 155, 60, 0.18);
+}
+
+.labelMihrab {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(200, 155, 60, 0.22);
+  border: 1px solid rgba(245, 208, 138, 0.45);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tajukMihrab {
+  margin: 12px 0 4px;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.penceramahMihrab {
+  font-size: 0.96rem;
+  color: #e0f2fe;
+  margin-bottom: 18px;
+}
+
+.barisDetik {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.kotakMasa {
+  min-width: 74px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.angkaDetik {
+  font-size: 1.65rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fde68a;
+}
+
+.unitDetik {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  color: #bae6fd;
+  margin-top: 2px;
+}
+
+/* GRID 7 HARI AKAN DATANG */
+.gridTujuhHari {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.lajurHari {
+  background: #ffffff;
+  border: 1px solid #e5dfd3;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(11, 57, 72, 0.03);
+}
+
+.kepalaHari {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1ede6;
+}
+
+.namaHari {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: #0b3948;
+}
+
+.tarikhHari {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.itemSesi {
+  padding: 10px;
+  border-radius: 10px;
+  background: #faf8f5;
+  border: 1px solid #e5dfd3;
+  font-size: 0.86rem;
+}
+
+.sesiBatal {
+  background: #fef2f2;
+  border-color: #fecaca;
+  opacity: 0.88;
+}
+
+.sesiGanti {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+/* SENARAI SIRI & LOCENG LANGGANAN */
+.gridSiri {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 16px;
+}
+
+.kadSiri {
+  background: #ffffff;
+  border: 1px solid #e5dfd3;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(11, 57, 72, 0.03);
+}
+
+.barLangganan {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #f1ede6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pilihMinit {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #d8d1c5;
+  background: #faf8f5;
+  color: #0f172a;
+  font-size: 0.85rem;
+}
+
+.butangLoceng {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #d8d1c5;
+  background: #faf8f5;
+  color: #0b3948;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.butangLocengAktif {
+  background: #0f4c5c;
+  color: #ffffff;
+  border-color: #0f4c5c;
+}
+
+.kotakKosong {
+  padding: 28px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e5dfd3;
+  border-radius: 14px;
+  color: #475569;
+}

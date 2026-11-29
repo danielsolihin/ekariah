@@ -1,0 +1,704 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { wajibPeranan } from "@/lib/auth";
+import { ciptaKlienPelayan } from "@/lib/supabase/server";
+import { formatRM } from "@/lib/kebajikan";
+
+function dapatkanTarikhSempadan(hariLalu = 0) {
+  const tarikh = new Date();
+  tarikh.setDate(tarikh.getDate() - hariLalu);
+  return tarikh.toISOString().slice(0, 10);
+}
+
+function CartaDonatKategori({ b40, m40, t20 }) {
+  const jumlah = b40 + m40 + t20;
+  const jejari = 54;
+  const lilitan = 2 * Math.PI * jejari;
+
+  const segmen = [
+    { label: "B40", nilai: b40, warna: "#0284c7" },
+    { label: "M40", nilai: m40, warna: "#7c3aed" },
+    { label: "T20", nilai: t20, warna: "#16a34a" },
+  ];
+
+  let ofsetSemasa = 0;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "24px",
+      }}
+    >
+      <svg
+        width="148"
+        height="148"
+        viewBox="0 0 148 148"
+        role="img"
+        aria-label="Carta donat kategori pendapatan"
+      >
+        <circle
+          cx="74"
+          cy="74"
+          r={jejari}
+          fill="none"
+          stroke="#e5e7eb"
+          strokeWidth="22"
+        />
+        {jumlah > 0 &&
+          segmen.map((s) => {
+            const panjang = (s.nilai / jumlah) * lilitan;
+            const dashArray = `${panjang} ${lilitan - panjang}`;
+            const dashOffset = -ofsetSemasa;
+            ofsetSemasa += panjang;
+
+            return (
+              <circle
+                key={s.label}
+                cx="74"
+                cy="74"
+                r={jejari}
+                fill="none"
+                stroke={s.warna}
+                strokeWidth="22"
+                strokeDasharray={dashArray}
+                strokeDashoffset={dashOffset}
+                transform="rotate(-90 74 74)"
+              />
+            );
+          })}
+        <text
+          x="74"
+          y="70"
+          textAnchor="middle"
+          fontSize="18"
+          fontWeight="700"
+          fill="#111827"
+        >
+          {jumlah}
+        </text>
+        <text
+          x="74"
+          y="88"
+          textAnchor="middle"
+          fontSize="11"
+          fill="#6b7280"
+        >
+          Keluarga
+        </text>
+      </svg>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        {segmen.map((s) => {
+          const peratus =
+            jumlah > 0 ? Math.round((s.nilai / jumlah) * 100) : 0;
+          return (
+            <div
+              key={s.label}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                fontSize: "0.95rem",
+              }}
+            >
+              <span
+                style={{
+                  width: "14px",
+                  height: "14px",
+                  borderRadius: "4px",
+                  background: s.warna,
+                  display: "inline-block",
+                }}
+              />
+              <strong>{s.label}:</strong>
+              <span>
+                {s.nilai} keluarga ({peratus}%)
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CartaBarKebajikan({ itemBar }) {
+  const maksimum = Math.max(1, ...itemBar.map((i) => i.nilai));
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      {itemBar.map((item) => {
+        const lebar = Math.round((item.nilai / maksimum) * 100);
+        return (
+          <div key={item.label}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "0.9rem",
+                marginBottom: "4px",
+              }}
+            >
+              <span>{item.label}</span>
+              <strong>{item.nilai}</strong>
+            </div>
+            <div
+              style={{
+                width: "100%",
+                height: "12px",
+                background: "#e5e7eb",
+                borderRadius: "999px",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  width: `${lebar}%`,
+                  height: "100%",
+                  background: item.warna,
+                  borderRadius: "999px",
+                  transition: "width 0.3s ease",
+                }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+async function KandunganPapanUtama() {
+  const pengguna = await wajibPeranan([
+    "pentadbir",
+    "ajk_kebajikan",
+    "wakil_zon",
+    "ahli",
+  ]);
+  const supabase = await ciptaKlienPelayan();
+
+  const gayaKad = {
+    background: "var(--permukaan)",
+    border: "1px solid var(--sempadan)",
+    borderRadius: "var(--radius-kad)",
+    padding: "20px",
+  };
+
+  // =========================================================================
+  // 1. PAPARAN AHLI KARIAH BIASA
+  // =========================================================================
+  if (pengguna.peranan === "ahli") {
+    const { data: rekodSendiri } = await supabase
+      .from("isi_rumah")
+      .select("id, nama_ketua, status_rekod, zon:zon_id (nama)")
+      .eq("pemilik_id", pengguna.id)
+      .maybeSingle();
+
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+        <div style={gayaKad}>
+          <h2 style={{ margin: "0 0 8px", fontSize: "1.2rem" }}>
+            Status Pendaftaran Keluarga Anda
+          </h2>
+          {rekodSendiri ? (
+            <div>
+              <p style={{ margin: "0 0 12px" }}>
+                Ketua Keluarga: <strong>{rekodSendiri.nama_ketua}</strong> (
+                {rekodSendiri.zon?.nama || "Zon Kariah"}) — Status:{" "}
+                <strong style={{ textTransform: "capitalize" }}>
+                  {rekodSendiri.status_rekod.replace("_", " ")}
+                </strong>
+              </p>
+              <Link
+                href="/profil-keluarga"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "10px 16px",
+                  borderRadius: "var(--radius-kawalan)",
+                  background: "var(--utama)",
+                  color: "#ffffff",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                }}
+              >
+                Lihat &amp; Kemas Kini Profil Keluarga
+              </Link>
+            </div>
+          ) : (
+            <div>
+              <p style={{ margin: "0 0 12px" }}>
+                Anda belum mendaftarkan maklumat isi rumah untuk rekod kariah
+                masjid.
+              </p>
+              <Link
+                href="/profil-keluarga"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "10px 16px",
+                  borderRadius: "var(--radius-kawalan)",
+                  background: "var(--utama)",
+                  color: "#ffffff",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                }}
+              >
+                Daftar Isi Rumah Sekarang
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <div style={gayaKad}>
+          <h2 style={{ margin: "0 0 8px", fontSize: "1.2rem" }}>
+            Hebahan &amp; Pengumuman Kariah
+          </h2>
+          <p style={{ margin: 0, color: "var(--teks-sederhana)" }}>
+            Tiada hebahan baharu buat masa ini. Pengumuman aktiviti masjid dan
+            agihan bantuan akan dipaparkan di sini.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 2. PAPARAN WAKIL ZON
+  // =========================================================================
+  if (pengguna.peranan === "wakil_zon") {
+    const tarikhHariIni = dapatkanTarikhSempadan(0);
+    const tarikh90HariLalu = dapatkanTarikhSempadan(90);
+
+    const [{ data: profilZon }, { data: lawatanSusulan }] = await Promise.all([
+      supabase
+        .from("v_profil_kebajikan")
+        .select("*")
+        .neq("status_rekod", "tidak_aktif")
+        .order("skor", { ascending: false }),
+      supabase
+        .from("lawatan")
+        .select(
+          "id, tarikh, tindakan_susulan, tarikh_susulan, isi_rumah:isi_rumah_id (id, nama_ketua, alamat)"
+        )
+        .not("tarikh_susulan", "is", null)
+        .lte("tarikh_susulan", tarikhHariIni)
+        .order("tarikh_susulan", { ascending: true }),
+    ]);
+
+    const senarai = Array.isArray(profilZon) ? profilZon : [];
+    const belumDilawati = senarai.filter(
+      (p) =>
+        !p.tarikh_lawatan_terakhir ||
+        p.tarikh_lawatan_terakhir < tarikh90HariLalu
+    );
+
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gap: "16px",
+          }}
+        >
+          <div style={gayaKad}>
+            <div style={{ color: "var(--teks-sederhana)", fontSize: "0.9rem" }}>
+              Isi Rumah Zon Anda
+            </div>
+            <div style={{ fontSize: "1.8rem", fontWeight: 700, marginTop: "4px" }}>
+              {senarai.length}
+            </div>
+          </div>
+          <div style={gayaKad}>
+            <div style={{ color: "var(--teks-sederhana)", fontSize: "0.9rem" }}>
+              Belum Dilawati &gt; 90 Hari
+            </div>
+            <div
+              style={{
+                fontSize: "1.8rem",
+                fontWeight: 700,
+                marginTop: "4px",
+                color: "#b45309",
+              }}
+            >
+              {belumDilawati.length}
+            </div>
+          </div>
+          <div style={gayaKad}>
+            <div style={{ color: "var(--teks-sederhana)", fontSize: "0.9rem" }}>
+              Susulan Tertunggak
+            </div>
+            <div
+              style={{
+                fontSize: "1.8rem",
+                fontWeight: 700,
+                marginTop: "4px",
+                color: "#b91c1c",
+              }}
+            >
+              {(lawatanSusulan || []).length}
+            </div>
+          </div>
+        </div>
+
+        <div style={gayaKad}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "12px",
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1.15rem" }}>
+              Senarai Isi Rumah Zon Jagaan
+            </h2>
+            <Link href="/isi-rumah" style={{ fontWeight: 600 }}>
+              Lihat Semua →
+            </Link>
+          </div>
+          {senarai.length === 0 ? (
+            <p style={{ margin: 0 }}>Tiada rekod isi rumah dalam zon anda.</p>
+          ) : (
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid var(--sempadan)" }}>
+                  <th style={{ textAlign: "left", padding: "8px" }}>Ketua</th>
+                  <th style={{ textAlign: "left", padding: "8px" }}>Skor</th>
+                  <th style={{ textAlign: "left", padding: "8px" }}>
+                    Lawatan Terakhir
+                  </th>
+                  <th style={{ textAlign: "left", padding: "8px" }}>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {senarai.slice(0, 10).map((item) => (
+                  <tr
+                    key={item.id}
+                    style={{ borderBottom: "1px solid var(--sempadan)" }}
+                  >
+                    <td style={{ padding: "8px" }}>
+                      <strong>{item.nama_ketua}</strong>
+                    </td>
+                    <td style={{ padding: "8px" }}>
+                      {item.skor} ({item.tahap})
+                    </td>
+                    <td style={{ padding: "8px" }}>
+                      {item.tarikh_lawatan_terakhir || "Belum dilawati"}
+                    </td>
+                    <td style={{ padding: "8px" }}>
+                      <Link href={`/isi-rumah/${item.id}`}>Buka Profil</Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 3. PAPARAN STAF (PENTADBIR & AJK KEBAJIKAN)
+  // =========================================================================
+  const { data: semuaProfil, error } = await supabase
+    .from("v_profil_kebajikan")
+    .select("*")
+    .neq("status_rekod", "tidak_aktif")
+    .order("skor", { ascending: false });
+
+  if (error) {
+    return (
+      <div role="alert" style={gayaKad}>
+        Gagal memuatkan statistik papan utama: {error.message}
+      </div>
+    );
+  }
+
+  const profil = Array.isArray(semuaProfil) ? semuaProfil : [];
+  const jumlahIsiRumah = profil.length;
+  const jumlahAhli = profil.reduce((j, p) => j + (p.bil_ahli || 0), 0);
+  const bilB40 = profil.filter((p) => p.kategori === "B40").length;
+  const bilM40 = profil.filter((p) => p.kategori === "M40").length;
+  const bilT20 = profil.filter((p) => p.kategori === "T20").length;
+  const bilOkuWargaEmas = profil.reduce(
+    (j, p) => j + (p.bil_oku || 0) + (p.bil_warga_emas || 0),
+    0
+  );
+
+  const menungguPengesahan = profil.filter(
+    (p) => p.status_rekod === "menunggu"
+  );
+  const limaKeutamaan = profil.slice(0, 5);
+
+  const dataBarKebajikan = [
+    {
+      label: "Tahap Kritikal (Skor ≥ 60)",
+      nilai: profil.filter((p) => p.tahap === "Kritikal").length,
+      warna: "#dc2626",
+    },
+    {
+      label: "Tahap Tinggi (Skor 40–59)",
+      nilai: profil.filter((p) => p.tahap === "Tinggi").length,
+      warna: "#ea580c",
+    },
+    {
+      label: "Calon Asnaf (Fakir / Miskin / Muallaf)",
+      nilai: profil.filter((p) => Boolean(p.calon_asnaf)).length,
+      warna: "#d97706",
+    },
+    {
+      label: "Ibu Tunggal",
+      nilai: profil.filter(
+        (p) => p.ibu_tunggal || p.status_perkahwinan === "ibu_tunggal"
+      ).length,
+      warna: "#0284c7",
+    },
+    {
+      label: "Isi Rumah Ada OKU",
+      nilai: profil.filter((p) => (p.bil_oku || 0) > 0).length,
+      warna: "#7c3aed",
+    },
+  ];
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+      {/* 4 KAD STATISTIK UTAMA */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+          gap: "16px",
+        }}
+      >
+        <div style={gayaKad}>
+          <div style={{ color: "var(--teks-sederhana)", fontSize: "0.9rem" }}>
+            Jumlah Isi Rumah Aktif
+          </div>
+          <div style={{ fontSize: "1.9rem", fontWeight: 700, marginTop: "6px" }}>
+            {jumlahIsiRumah}
+          </div>
+        </div>
+
+        <div style={gayaKad}>
+          <div style={{ color: "var(--teks-sederhana)", fontSize: "0.9rem" }}>
+            Jumlah Ahli Kariah
+          </div>
+          <div style={{ fontSize: "1.9rem", fontWeight: 700, marginTop: "6px" }}>
+            {jumlahAhli}
+          </div>
+        </div>
+
+        <div style={gayaKad}>
+          <div style={{ color: "var(--teks-sederhana)", fontSize: "0.9rem" }}>
+            Keluarga Kategori B40
+          </div>
+          <div
+            style={{
+              fontSize: "1.9rem",
+              fontWeight: 700,
+              marginTop: "6px",
+              color: "#0369a1",
+            }}
+          >
+            {bilB40}
+          </div>
+        </div>
+
+        <div style={gayaKad}>
+          <div style={{ color: "var(--teks-sederhana)", fontSize: "0.9rem" }}>
+            Individu OKU &amp; Warga Emas
+          </div>
+          <div
+            style={{
+              fontSize: "1.9rem",
+              fontWeight: 700,
+              marginTop: "6px",
+              color: "#15803d",
+            }}
+          >
+            {bilOkuWargaEmas}
+          </div>
+        </div>
+      </div>
+
+      {/* CARTA BAR PROFIL KEBAJIKAN & CARTA DONAT PENDAPATAN */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: "20px",
+        }}
+      >
+        <div style={gayaKad}>
+          <h2 style={{ margin: "0 0 16px", fontSize: "1.15rem" }}>
+            Profil Keperluan Kebajikan Kariah
+          </h2>
+          <CartaBarKebajikan itemBar={dataBarKebajikan} />
+        </div>
+
+        <div style={gayaKad}>
+          <h2 style={{ margin: "0 0 16px", fontSize: "1.15rem" }}>
+            Taburan Kategori Pendapatan (Selangor)
+          </h2>
+          <CartaDonatKategori b40={bilB40} m40={bilM40} t20={bilT20} />
+        </div>
+      </div>
+
+      {/* SENARAI 5 KEUTAMAAN TERTINGGI & MENUNGGU PENGESAHAN */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: "20px",
+        }}
+      >
+        <div style={gayaKad}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "14px",
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1.15rem" }}>
+              5 Keutamaan Kebajikan Tertinggi
+            </h2>
+            <Link href="/kebajikan" style={{ fontWeight: 600 }}>
+              Direktori →
+            </Link>
+          </div>
+
+          {limaKeutamaan.length === 0 ? (
+            <p style={{ margin: 0, color: "var(--teks-sederhana)" }}>
+              Tiada rekod profil kebajikan lagi.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {limaKeutamaan.map((item, idx) => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "10px 12px",
+                    borderRadius: "var(--radius-kawalan)",
+                    background: "var(--latar)",
+                  }}
+                >
+                  <div>
+                    <strong>
+                      {idx + 1}. {item.nama_ketua}
+                    </strong>
+                    <div
+                      style={{
+                        fontSize: "0.85rem",
+                        color: "var(--teks-sederhana)",
+                      }}
+                    >
+                      {item.nama_zon || "-"} • Per Kapita:{" "}
+                      {formatRM(item.per_kapita)}
+                      {item.calon_asnaf ? ` • Calon ${item.calon_asnaf}` : ""}
+                    </div>
+                  </div>
+                  <Link
+                    href={`/isi-rumah/${item.id}`}
+                    style={{ fontWeight: 700, whiteSpace: "nowrap" }}
+                  >
+                    Skor {item.skor} ({item.tahap})
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div style={gayaKad}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "14px",
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1.15rem" }}>
+              Menunggu Pengesahan ({menungguPengesahan.length})
+            </h2>
+            <Link
+              href="/isi-rumah?status=menunggu"
+              style={{ fontWeight: 600 }}
+            >
+              Semua →
+            </Link>
+          </div>
+
+          {menungguPengesahan.length === 0 ? (
+            <p style={{ margin: 0, color: "var(--teks-sederhana)" }}>
+              Semua rekod pendaftaran telah disahkan.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {menungguPengesahan.slice(0, 5).map((item) => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "10px 12px",
+                    borderRadius: "var(--radius-kawalan)",
+                    background: "var(--latar)",
+                  }}
+                >
+                  <div>
+                    <strong>{item.nama_ketua}</strong>
+                    <div
+                      style={{
+                        fontSize: "0.85rem",
+                        color: "var(--teks-sederhana)",
+                      }}
+                    >
+                      {item.nama_zon || "-"} • {item.telefon}
+                    </div>
+                  </div>
+                  <Link
+                    href={`/isi-rumah/${item.id}`}
+                    style={{ fontWeight: 600 }}
+                  >
+                    Semak
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function HalamanPapanUtama() {
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <header>
+        <h1 style={{ margin: 0, fontSize: "1.55rem" }}>Papan Utama eKariah</h1>
+        <p style={{ margin: "4px 0 0", color: "var(--teks-sederhana)" }}>
+          Ringkasan pengurusan ahli kariah, indeks kebajikan, dan tindakan
+          susulan.
+        </p>
+      </header>
+
+      <Suspense fallback={<div>Memuatkan papan utama...</div>}>
+        <KandunganPapanUtama />
+      </Suspense>
+    </section>
+  );
+}
